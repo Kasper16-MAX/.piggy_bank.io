@@ -1,0 +1,111 @@
+import tkinter as tk
+from tkinter import ttk, messagebox, simpledialog
+
+
+class PiggyBankApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Копилка")
+        self.root.geometry("400x300")
+
+        self.goal = 0
+        self.current_money = 0
+        self.name = ""
+
+        self.create_first_page()
+
+    # Первая страница
+    def create_first_page(self):
+        self.clear_window()
+
+        tk.Label(self.root, text="Название копилки").pack(pady=5)
+        self.name_entry = tk.Entry(self.root)
+        self.name_entry.pack()
+
+        tk.Label(self.root, text="Сумма для накопления").pack(pady=5)
+        self.goal_entry = tk.Entry(self.root)
+        self.goal_entry.pack()
+
+        tk.Button(
+            self.root,
+            text="Создать копилку",
+            command=self.create_piggy_bank
+        ).pack(pady=20)
+
+    def create_piggy_bank(self):
+        try:
+            self.goal = float(self.goal_entry.get())
+            self.name = self.name_entry.get()
+
+            if self.goal <= 0:
+                raise ValueError
+
+            self.current_money = 0
+            self.create_main_page()
+
+        except:
+            messagebox.showerror(
+                "Ошибка",
+                "Введите корректную сумму!"
+            )
+
+    # Главная страница
+    def create_main_page(self):
+        self.clear_window()
+
+        tk.Label(
+            self.root,
+            text=f"Копилка: {self.name}",
+            font=("Arial", 16)
+        ).pack(pady=10)
+
+        self.progress = ttk.Progressbar(
+            self.root,
+            length=300,
+            maximum=self.goal
+        )
+        self.progress.pack(pady=20)
+
+        self.money_label = tk.Label(
+            self.root,
+            text=f"{self.current_money} / {self.goal} ₽"
+        )
+        self.money_label.pack()
+
+        tk.Button(
+            self.root,
+            text="Добавить деньги",
+            command=self.add_money
+        ).pack(pady=20)
+
+    def add_money(self):
+        amount = simpledialog.askfloat(
+            "Пополнение",
+            "Введите сумму:"
+        )
+
+        if amount and amount > 0:
+            self.current_money += amount
+
+            if self.current_money > self.goal:
+                self.current_money = self.goal
+
+            self.progress["value"] = self.current_money
+            self.money_label.config(
+                text=f"{self.current_money} / {self.goal} ₽"
+            )
+
+            if self.current_money == self.goal:
+                messagebox.showinfo(
+                    "Поздравляем!",
+                    "Вы достигли своей цели!"
+                )
+
+    def clear_window(self):
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+
+root = tk.Tk()
+app = PiggyBankApp(root)
+root.mainloop()
